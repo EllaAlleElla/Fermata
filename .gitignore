@@ -1,0 +1,16 @@
+.tools/
+node_modules/
+target/
+dist/
+*.db*
+*.sqlite*
+.env*
+*.log
+**/gen/schemas/
+*.dll
+*.exe
+*.pdb
+test-results/
+playwright-report/
+*.lnk
+__pycache__/

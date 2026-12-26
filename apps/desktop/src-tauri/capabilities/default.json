@@ -1,0 +1,6 @@
+{
+ "identifier":"main",
+ "description":"Only local playback and lyric windows handle close requests and window dragging",
+ "windows":["main","lyrics","wheel"],
+ "permissions":["core:default","core:window:allow-start-dragging","core:window:allow-close","core:window:allow-destroy"]
+}

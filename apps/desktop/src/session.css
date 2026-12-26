@@ -1,0 +1,395 @@
+.dialog.sessionDialog {
+  width: min(744px, 89vw);
+  padding: 22px 26px;
+}
+.sessionDialog .heading {
+  margin-bottom: 14px;
+}
+.sessionDialog .stack {
+  gap: 13px;
+}
+.seg {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--panel);
+  width: fit-content;
+}
+.seg button {
+  padding: 7px 13px;
+  color: var(--mid);
+  font-size: 13px;
+}
+.seg .chosen {
+  background: var(--raised);
+  box-shadow: 0 1px 3px #0001;
+  color: var(--accent);
+  font-weight: 600;
+}
+.sessionRows {
+  height: clamp(154px, 39vh, 390px);
+  border-block: 1px solid var(--line);
+  padding-block: 2px;
+}
+.sessionRows .qRow {
+  height: 51px;
+  gap: 9px;
+  padding: 0 9px;
+  border-radius: 8px;
+}
+.qRow:hover:not(.selected),
+.cutItem:hover:not(.selected) {
+  background: var(--panel);
+}
+.qRow.landing {
+  box-shadow: inset 0 -2px var(--accent);
+}
+.qRow .handle {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  color: var(--dim);
+}
+.qRow small:first-of-type {
+  min-width: 25px;
+  font-variant-numeric: tabular-nums;
+}
+.qRow .qTitle {
+  justify-content: flex-start;
+  min-width: 0;
+  flex: 1;
+}
+.qTitle svg {
+  flex-shrink: 0;
+  color: var(--accent);
+  width: 16px;
+}
+.qRow label,
+.qRow button,
+.cutItem button {
+  font-size: 13px;
+}
+.qRow .icon {
+  width: 29px;
+}
+.qRow .icon svg {
+  width: 16px;
+}
+.qActions {
+  min-height: 38px;
+}
+.qActions input[type="number"] {
+  width: 82px;
+  height: 36px;
+}
+.queuePanel .flow label,
+.sessionDialog .flow label,
+.clipHead label {
+  gap: 6px;
+  font-size: 13px;
+}
+.queuePanel select {
+  width: auto;
+  max-width: 148px;
+}
+.sessionDialog .sessionRows small {
+  max-width: 31%;
+}
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  background: var(--panel);
+  border-radius: 15px;
+  padding: 16px 22px;
+  align-items: center;
+  gap: 18px;
+}
+.compare h2 {
+  font-size: 24px;
+  line-height: 1.35;
+  color: var(--accent);
+  margin: 6px 0;
+}
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 80px;
+}
+.bars > div {
+  flex: 1;
+  text-align: center;
+}
+.bars > div > div {
+  background: var(--accent);
+  border-radius: 5px 5px 2px 2px;
+  width: 66%;
+  margin: 0 auto;
+}
+.bars small {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.insights .sessionRows {
+  height: clamp(118px, 30vh, 305px);
+}
+.meterBar {
+  background: var(--panel);
+  width: 18%;
+  height: 6px;
+  border-radius: 20px;
+  margin-inline: 10px;
+}
+.meterBar i {
+  display: block;
+  background: var(--accent);
+  height: 100%;
+  border-radius: 20px;
+}
+.clipView {
+  padding: 2px 5px 26px 1px;
+}
+.clipHead {
+  margin-bottom: 19px;
+}
+.clipHead h1 {
+  font-size: clamp(21px, 2.3vw, 29px);
+  line-height: 1.5;
+}
+.cutPanel {
+  border-radius: 16px;
+  padding: 18px 21px 15px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+}
+.rulerTop {
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.rulerTop > b {
+  font-size: 18px;
+  color: var(--accent);
+}
+.rulerTop .legend {
+  color: var(--hot);
+}
+.cutWave {
+  height: clamp(90px, 18vh, 182px);
+  background: var(--panel);
+  border-radius: 6px;
+  touch-action: none;
+  position: relative;
+  cursor: crosshair;
+  user-select: none;
+}
+.cutWave svg {
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+}
+.cutBand,
+.cutDraft,
+.cutNeedle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.cutBand {
+  background:
+    repeating-linear-gradient(
+      -55deg,
+      transparent 0 5px,
+      color-mix(in srgb, var(--hot) 16%, transparent) 5px 7px
+    ),
+    color-mix(in srgb, var(--hot) 25%, transparent);
+  color: var(--ink);
+  border-inline: 2px solid var(--hot);
+  border-radius: 2px;
+  overflow: hidden;
+  align-items: flex-start;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 4px 0;
+}
+.cutBand.muted {
+  opacity: 0.35;
+}
+.cutDraft {
+  border-block: 2px solid var(--accent);
+  pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.cutDraft span {
+  background: var(--accent);
+  position: absolute;
+  bottom: -2px;
+  top: -2px;
+  width: 5px;
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+.cutDraft span:before {
+  content: "";
+  position: absolute;
+  width: 11px;
+  height: 23px;
+  top: 43%;
+  left: -3px;
+  background: var(--accent);
+  border-radius: 5px;
+}
+.cutDraft span:first-child {
+  left: -2px;
+}
+.cutDraft span:last-child {
+  right: -2px;
+}
+.cutNeedle {
+  width: 2px;
+  background: var(--ink);
+  pointer-events: none;
+  box-shadow: 0 0 0 1px var(--raised);
+}
+.cutNeedle:before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: -4px;
+  border-top: 8px solid var(--ink);
+  border-inline: 5px solid transparent;
+}
+.rulerText {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--mid);
+  margin: 6px 0 15px;
+}
+.cutInputs {
+  margin: 0 0 10px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cutInputs label {
+  gap: 6px;
+  color: var(--mid);
+  font-size: 12px;
+}
+.cutInputs input {
+  width: 100px;
+  padding: 7px 8px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.cutHeader {
+  margin: 20px 0 10px;
+}
+.cutHeader svg {
+  color: var(--accent);
+}
+.cutItem {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.cutItem .mono {
+  font-weight: 600;
+  min-height: 32px;
+}
+.cutItem .mono:hover {
+  color: var(--accent);
+}
+.right {
+  gap: 3px;
+}
+.actions .icon {
+  width: 26px;
+}
+aside .scroll {
+  flex: 1;
+  min-height: 46px;
+}
+aside > .spacer {
+  flex: 0;
+}
+aside {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+@media (max-width: 1000px) {
+  .right {
+    gap: 1px;
+  }
+  .right .icon {
+    width: 27px;
+  }
+  .right input {
+    width: 52px;
+  }
+  .actions .icon {
+    width: 22px;
+  }
+  .cutInputs label {
+    gap: 4px;
+  }
+  .cutInputs input {
+    width: 84px;
+  }
+  .cutPanel {
+    padding: 14px;
+  }
+  .cutItem {
+    gap: 8px;
+  }
+  .cutInputs button.primary {
+    padding-inline: 12px;
+  }
+  .top .plain {
+    font-size: 13px;
+  }
+}
+@media (max-height: 680px) {
+  aside .nav {
+    padding-block: 7px;
+  }
+  aside .sideHead {
+    margin-top: 10px;
+    margin-bottom: 5px;
+  }
+  aside .sideHead.flow {
+    margin-top: 10px;
+  }
+  aside .sidebarFoot {
+    padding-top: 4px;
+    margin-top: 4px;
+  }
+  .clipHead {
+    margin-bottom: 10px;
+  }
+  .cutPanel {
+    padding: 12px 16px;
+  }
+  .rulerTop {
+    margin-bottom: 6px;
+  }
+  .rulerText {
+    margin-bottom: 8px;
+  }
+  .cutHeader {
+    margin-top: 10px;
+  }
+  .sessionDialog .sessionRows {
+    height: 30vh;
+  }
+  .insights .sessionRows {
+    height: 20vh;
+  }
+  .sessionDialog .stack {
+    gap: 10px;
+  }
+  .compare {
+    padding-block: 10px;
+  }
+}

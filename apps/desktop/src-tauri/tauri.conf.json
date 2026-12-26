@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Fermata",
+  "version": "0.4.0",
+  "identifier": "io.ellaalleella.fermata",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:1420",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Fermata",
+        "width": 1180,
+        "height": 780,
+        "minWidth": 860,
+        "minHeight": 580,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "assetProtocol":{"enable":true,"scope":[]},
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost 'self'; img-src 'self' data: blob: asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; media-src 'self' blob: asset: http://asset.localhost; object-src 'none'"
+    }
+  },
+  "bundle": { "active": false }
+}

@@ -1,0 +1,25 @@
+[package]
+name = "fermata"
+version = "0.4.0"
+edition = "2021"
+
+[features]
+default=["custom-protocol"]
+custom-protocol=["tauri/custom-protocol"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version="2", features=["unstable","protocol-asset"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+libloading = "0.8"
+rusqlite = {version="0.37",features=["bundled"]}
+rfd = "0.15"
+ureq = {version="2.12", features=["json"]}
+url = "2"
+base64 = "0.22"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version="0.61", features=["Win32_Foundation","Win32_UI_WindowsAndMessaging","Win32_Graphics_Gdi","Win32_Security_Credentials","Win32_System_Threading"] }

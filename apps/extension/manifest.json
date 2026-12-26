@@ -1,0 +1,9 @@
+{
+  "name": "Fermata · 网页联动",
+  "version": "0.4.0",
+  "manifest_version": 3,
+  "optional_host_permissions": ["https://www.bilibili.com/*"],
+  "permissions": ["nativeMessaging", "activeTab", "scripting"],
+  "action": { "default_popup": "popup.html" },
+  "background": { "service_worker": "worker.js" }
+}

@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh">
+  <meta charset="utf-8" /><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      width: 328px;
+      margin: 0;
+      color: #183433;
+      background: #f8f9f4;
+      font:
+        13px/1.6 "Microsoft YaHei UI",
+        system-ui;
+      padding: 17px 19px;
+    }
+    header,
+    section > div,
+    .pair,
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    h2 {
+      font: 700 23px Georgia;
+      margin: 0;
+      color: #07675d;
+    }
+    #connect {
+      flex: none;
+      margin-left: auto;
+      padding: 3px 8px;
+      font-size: 12px;
+    }
+    section {
+      border-top: 1px solid #dce5db;
+      padding: 12px 0;
+    }
+    strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      border: 1px solid #cfdcd4;
+      border-radius: 7px;
+      min-width: 0;
+    }
+    button {
+      color: #075e55;
+      background: #fffefa;
+      cursor: pointer;
+      flex: 1;
+      padding: 7px 5px;
+    }
+    button:hover {
+      background: #deede6;
+    }
+    button:disabled {
+      opacity: 0.62;
+    }
+    button.main {
+      background: #07675d;
+      color: #fff;
+      border-color: #07675d;
+    }
+    input[type="number"] {
+      width: 72px;
+      padding: 5px;
+    }
+    input[type="checkbox"] {
+      accent-color: #07675d;
+    }
+    p {
+      margin: 6px 0;
+      color: #526966;
+    }
+    label {
+      margin: 7px 0;
+    }
+    #message {
+      background: #e4efe8;
+      color: #09564e;
+      padding: 8px 10px;
+      border-radius: 7px;
+      overflow-wrap: anywhere;
+      min-height: 33px;
+    }
+    #tracks[hidden] {
+      display: none;
+    }
+    #tracks {
+      display: block;
+    }
+    #range {
+      margin: 8px 0;
+    }
+    #range button {
+      padding: 5px 0;
+    }
+  </style>
+  <header>
+    <h2>Fermata</h2>
+    <button id="connect" title="复制在项目根目录运行的 PowerShell 命令">
+      复制连接命令
+    </button>
+  </header>
+  <p id="message" role="status">在桌面端开启「外观与联动 → 字幕联动」。</p>
+  <section>
+    <div>
+      <button class="main" id="enable">联动当前页</button
+      ><button id="disable">停止联动</button>
+    </div>
+    <label><input type="checkbox" id="auto" />自动联动已收录的 B 站视频</label>
+    <div>
+      <label><input type="checkbox" id="lyrics" checked />歌词</label
+      ><label><input type="checkbox" id="cuts" checked />跳过区间</label
+      ><label><input type="checkbox" id="count" checked />记录时长</label>
+    </div>
+  </section>
+  <section>
+    <strong>当前视频片段</strong>
+    <div id="range">
+      <button id="from">起点</button
+      ><input
+        aria-label="起点秒数"
+        type="number"
+        step=".01"
+        min="0"
+        id="start"
+        value="0"
+      />
+      <button id="to">终点</button
+      ><input aria-label="终点秒数" type="number" step=".01" min="0" id="end" />
+    </div>
+    <div>
+      <button id="pause">到点暂停</button><button id="loop">区间循环</button
+      ><button id="clear">取消片段</button>
+    </div>
+    <div style="margin-top: 7px">
+      <button id="skip">跳过此段并送入桌面端</button>
+    </div>
+  </section>
+  <section>
+    <strong>收录视频或收藏夹</strong>
+    <div>
+      <button id="send">送入桌面端</button
+      ><button id="copy">复制链接清单</button>
+    </div>
+  </section>
+  <section>
+    <div>
+      <strong style="margin: 0; flex: 1">当前视频字幕</strong
+      ><button id="readCC">读取 CC</button>
+    </div>
+    <div id="tracks" hidden>
+      <select
+        id="languages"
+        aria-label="选择字幕语言"
+        style="display: block; width: 100%; margin: 9px 0; padding: 5px"
+      ></select>
+      <div class="pair">
+        <button id="sendCC">送入字幕</button
+        ><button id="saveCC">保存 BCC</button>
+      </div>
+    </div>
+  </section>
+  <script src="popup.js"></script>
+  <script src="panel.js"></script>
+</html>
