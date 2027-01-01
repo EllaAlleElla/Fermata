@@ -121,20 +121,41 @@ export function useLibrary() {
   }, []);
   useEffect(() => {
     const win = getCurrentWindow();
-    let warned = false;
-    const stop = win.onCloseRequested(async (event) => {
-      if (!warned) beforeClose.current();
-      if (rev.current < 0 || last.current === current.current || warned) return;
-      event.preventDefault();
-      await flush();
-      if (last.current === current.current) await win.close();
-      else {
-        warned = true;
-        setError("数据未能保存。再次关闭将丢失未保存内容。");
+    let closing = false,
+      warned = false;
+    async function close(quit: boolean) {
+      if (closing) return;
+      closing = true;
+      try {
+        if (!warned) beforeClose.current();
+        if (!warned && rev.current >= 0) {
+          await flush();
+          if (last.current !== current.current) {
+            warned = true;
+            await invoke("window_action", { action: "show" });
+            setError("数据未能保存。再次关闭将丢失未保存内容。");
+            return;
+          }
+        }
+        if (!quit && !warned && current.current.settings.closeToTray) {
+          await invoke("window_action", { action: "tray" });
+          return;
+        }
+        await win.destroy();
+      } catch (e) {
+        setError(String(e));
+      } finally {
+        closing = false;
       }
+    }
+    const stop = win.onCloseRequested((event) => {
+      event.preventDefault();
+      return close(false);
     });
+    const quit = win.listen("tray-quit", () => close(true));
     return () => {
       stop.then((off) => off());
+      quit.then((off) => off());
     };
   }, []);
   return { data, current, update, status, error, flush, beforeClose };

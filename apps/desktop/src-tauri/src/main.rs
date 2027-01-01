@@ -89,6 +89,16 @@ fn probe(app: tauri::AppHandle, path: std::path::PathBuf) {
     app.exit(0)
 }
 fn main() {
+    #[cfg(windows)]
+    {
+        // WebView2 cannot tell that a separate libmpv instance is playing.
+        // Its timers drive cuts, lyrics and listening stats even when hidden.
+        // Append before creating any webviews, keeping the host's own arguments.
+        const KEY: &str = "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS";
+        let mut args = std::env::var_os(KEY).unwrap_or_default();
+        args.push(" --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows");
+        std::env::set_var(KEY, args);
+    }
     let commands: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool = tauri::generate_handler![
         player::control,
         bili_player::web_control,

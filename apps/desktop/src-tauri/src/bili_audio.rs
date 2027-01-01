@@ -144,6 +144,7 @@ pub async fn start_audio(
         .remove(&ticket)
         .ok_or("音频地址已过期，请重新播放")?;
     player::with(&state, |p| {
+        p.command(&["set", "loop-file", "no"])?;
         p.command(&["set", "vid", "no"])?;
         p.place([0; 4]);
         p.command(&[
@@ -152,7 +153,7 @@ pub async fn start_audio(
             "replace",
             "-1",
             &format!(
-                "start={:.3},referrer=https://www.bilibili.com/,vid=no",
+                "start={:.3},referrer=https://www.bilibili.com/,vid=no,cache=yes,demuxer-max-back-bytes=64MiB",
                 at.max(0.)
             ),
         ])?;

@@ -19,10 +19,10 @@ with tempfile.TemporaryDirectory(dir=root/".tools") as folder:
  script.parent.mkdir()
  shutil.copy(root/"scripts/extension-link.ps1",script)
  old=test/"dist/windows-0.2.1/bridge-Edge.json"
- new=test/"dist/windows-0.4.0/bridge-Edge.json"
+ new=test/"dist/windows-0.4.1/bridge-Edge.json"
  for p in (old,new):
   p.parent.mkdir(parents=True)
-  shutil.copy(root/"dist/windows-0.4.0/fermata-bridge.exe",p.parent)
+  shutil.copy(root/"dist/windows-0.4.1/fermata-bridge.exe",p.parent)
  def run(*options,id="a"*32,ok=True):
   res=subprocess.run(["powershell.exe","-NoProfile","-File",str(script),"-Browser","Edge","-ExtensionId",id,*options],capture_output=True)
   assert (res.returncode==0)==ok,res.stderr[:500]

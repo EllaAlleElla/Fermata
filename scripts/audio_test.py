@@ -2,7 +2,8 @@
 from pathlib import Path
 import os, subprocess, tempfile, json, time
 root=Path(__file__).resolve().parents[1]
-exe=root/'dist/windows-0.4.0/fermata.exe'
+version=json.loads((root/'package.json').read_text(encoding='utf8'))['version']
+exe=root/f'dist/windows-{version}/fermata.exe'
 with tempfile.TemporaryDirectory(dir=root/'.tools',ignore_cleanup_errors=True) as tmp:
  path=Path(tmp)/'silent.mp4'
  subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','testsrc2=size=320x180:rate=24','-f','lavfi','-i','anullsrc=sample_rate=44100:channel_layout=stereo','-t','6','-c:v','libx264','-threads','1','-c:a','aac',str(path)],check=True)

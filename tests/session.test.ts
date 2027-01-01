@@ -4,6 +4,7 @@ import {
   advance,
   enqueue,
   normalizeCuts,
+  repeatsCurrent,
   skipAt,
   ListenMeter,
   accumulate,
@@ -45,6 +46,17 @@ test("time ranges combine, preserve input, reject a whole-track skip", () => {
   assert.equal(skipAt(t, 9, 10), 10);
   assert.equal(skipAt({ ...t, bypassCuts: true }, 9, 10), undefined);
   assert.equal(skipAt(t, 0, 3), undefined);
+});
+test("native repeat follows the same queue rules as an automatic end", () => {
+  for (const mode of ["one", "order", "random", "stop"] as const) {
+    for (const next of [undefined, ["b"], ["a", "removed"]]) {
+      const queue = { ...q, next };
+      const repeat = mode === "one" && next?.[0] !== "b";
+      assert.equal(repeatsCurrent(mode, queue), repeat);
+      assert.equal(advance(queue, mode, 1, true) === queue, repeat);
+      assert.equal(advance(queue, "one", 1, false)?.selected, "b");
+    }
+  }
 });
 test("up next has priority and is consumed once, stop mode wins, loop is bounded", () => {
   const next = enqueue(q, ["c", "e", "c"], true);

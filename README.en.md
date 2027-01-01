@@ -1,6 +1,6 @@
 # Fermata
 
-Fermata is a local-first Windows music player built with Rust, Tauri 2, React and TypeScript. This is the P4 Windows build (0.4.0). [Chinese guide](README.md) · [Validation notes](docs/TESTING.md)
+Fermata is a local-first Windows music player built with Rust, Tauri 2, React and TypeScript. This is the P4 Windows build (0.4.1). [Chinese guide](README.md) · [Validation notes](docs/TESTING.md)
 
 ![Fermata library](docs/screenshots/library-empty.png)
 
@@ -8,7 +8,11 @@ Fermata is a local-first Windows music player built with Rust, Tauri 2, React an
 
 This repository contains source code and build scripts. See [Build](#build) for first-time setup. Close previous versions before switching builds. Back up `%LOCALAPPDATA%\io.ellaalleella.fermata` and your original media separately.
 
-Run `dist/release-0.4.0/fermata.exe` next to the supplied DLLs. Keep FFmpeg and FFprobe on PATH. The current interface is in Chinese. Click **试用示例旋律** for the original 20-second demo, or drop audio files, videos or folders into the window. Click a song to play it. The bottom-left cover opens the player. Use the monitor icon to display a local video.
+Run `dist/release-0.4.1/fermata.exe` next to the supplied DLLs. Keep FFmpeg and FFprobe on PATH. The current interface is in Chinese. Click **试用示例旋律** for the original 20-second demo, or drop audio files, videos or folders into the window. Click a song to play it. The bottom-left cover opens the player. Use the monitor icon to display a local video.
+
+To keep playing after closing the main window, open **外观与联动 → 布局**, enable **关闭主窗口时最小化到系统托盘（全局）** and click **保存外观**. The option is off by default. Left-click the tray icon to restore the player or right-click it and choose **退出 Fermata** to save and quit.
+
+Repeat one reuses the open audio stream. The playback engine repeats unedited local files and Bilibili audio directly unless another track is queued up next. The in-memory buffer is temporary. Long tracks may still require a network connection.
 
 The library references your files in place. Songs may appear in several playlists with independent ordering. The playback rules dialog resolves the playback channel, visual mode and offline action separately for each song, source, active playlist and global default. A playlist can change its position in the priority order.
 

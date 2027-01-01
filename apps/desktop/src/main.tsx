@@ -87,7 +87,14 @@ import { cover } from "./cover";
 import { QueuePanel, modes } from "./QueuePanel";
 import { Insights, CacheShelf } from "./Insights";
 import { Clip } from "./Clip";
-import { ListenMeter, accumulate, advance, enqueue, skipAt } from "./session";
+import {
+  ListenMeter,
+  accumulate,
+  advance,
+  enqueue,
+  repeatsCurrent,
+  skipAt,
+} from "./session";
 import "./styles.css";
 import "./session.css";
 import "./appearance.css";
@@ -937,12 +944,56 @@ function App() {
   }
   const nextRef = useRef(step);
   nextRef.current = step;
+  // Let mpv loop the open file even when Windows throttles a hidden webview.
+  // Edited tracks still need the original time line for skips at either end.
+  const nativeRepeat =
+    repeatsCurrent(s.mode, s.queue) &&
+    (!track?.cuts?.length || !!track.bypassCuts);
+  useEffect(() => {
+    if (!path || isWeb) return;
+    const generation = serial.current;
+    invoke("control", {
+      op: "repeat",
+      value: Number(nativeRepeat),
+      expected: path,
+    }).catch((e) => {
+      if (generation === serial.current) error(e);
+    });
+  }, [path, epoch, nativeRepeat]);
   useEffect(() => {
     if (!path) return;
     let checking = false,
       closed = false;
     let start = performance.now();
     const generation = serial.current;
+    let lastTime = 0,
+      lastSeek = seeking.current,
+      rewindAt = 0;
+    async function finish(t: Track, duration: number, sequence: number) {
+      meter.current!.interrupt(true);
+      const { mode, queue } = current.current.settings;
+      if (!isWeb && repeatsCurrent(mode, queue) && !rewindAt) {
+        // Tail cuts and late mode changes can still reach EOF. Rewind the
+        // existing source first, without resolving another signed audio URL.
+        const at = skipAt(t, 0, duration) ?? 0;
+        try {
+          await invoke("control", { op: "restart", value: at, expected: path });
+          rewindAt = performance.now();
+          lastTime = at;
+          return;
+        } catch {
+          // An expired or non-seekable source needs the ordinary load path.
+        }
+      }
+      if (
+        closed ||
+        generation !== serial.current ||
+        sequence !== seeking.current
+      )
+        return;
+      finished.current = true;
+      nextRef.current(1, true);
+    }
     const id = setInterval(
       async () => {
         if (
@@ -966,13 +1017,31 @@ function App() {
           const library = current.current,
             nowTrack = library.tracks.find((t) => t.id === playing);
           if (!nowTrack) return;
+          if (sequence !== lastSeek) {
+            lastSeek = sequence;
+            lastTime = rewindAt = 0;
+          }
+          if (rewindAt && (snapshot.ended || snapshot.idle)) {
+            if (performance.now() - rewindAt < 1500) return;
+            await finish(nowTrack, snapshot.duration, sequence);
+            return;
+          }
+          if (!snapshot.idle && !snapshot.ended) {
+            rewindAt = 0;
+            if (
+              snapshot.time + 0.25 < lastTime &&
+              !isWeb &&
+              repeatsCurrent(library.settings.mode, library.settings.queue)
+            )
+              meter.current!.interrupt(true);
+            lastTime = snapshot.time;
+          }
           meter.current!.sample(playing, snapshot);
           if (!snapshot.idle && !snapshot.paused && !snapshot.ended) {
             const until = skipAt(nowTrack, snapshot.time, snapshot.duration);
             if (until != null) {
               meter.current!.interrupt();
               if (snapshot.duration && until >= snapshot.duration - 0.005) {
-                finished.current = true;
                 await control("pause", 1);
                 if (
                   closed ||
@@ -986,7 +1055,7 @@ function App() {
                   paused: true,
                   ended: true,
                 });
-                nextRef.current(1, true);
+                await finish(nowTrack, snapshot.duration, sequence);
               } else {
                 await control("seek", until);
                 if (
@@ -1002,9 +1071,7 @@ function App() {
           tick(snapshot);
           if (!snapshot.idle) start = performance.now();
           if (snapshot.ended) {
-            meter.current!.interrupt(true);
-            finished.current = true;
-            nextRef.current(1, true);
+            await finish(nowTrack, snapshot.duration, sequence);
           } else if (
             snapshot.idle &&
             performance.now() - start > (isWeb || streamed ? 18000 : 2000)

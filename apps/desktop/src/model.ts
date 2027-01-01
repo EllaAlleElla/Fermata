@@ -123,6 +123,7 @@ export type Settings = {
   looks?: import("./appearance").Looks;
   browserLink?: boolean;
   pinned?: boolean;
+  closeToTray?: boolean;
   queue?: Queue;
   global: Rule;
   sources: Record<string, Rule>;

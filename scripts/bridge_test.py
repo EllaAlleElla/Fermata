@@ -4,7 +4,8 @@ from tempfile import TemporaryDirectory
 import json, winreg, os
 from playwright.sync_api import sync_playwright
 base=Path(__file__).resolve().parents[1]
-exe=base/'dist/windows-0.4.0/fermata-bridge.exe'
+version=json.loads((base/'package.json').read_text(encoding='utf8'))['version']
+exe=base/f'dist/windows-{version}/fermata-bridge.exe'
 ext=base/'apps/extension'
 assert exe.exists()
 with TemporaryDirectory(dir=base/'.tools') as d, sync_playwright() as p:

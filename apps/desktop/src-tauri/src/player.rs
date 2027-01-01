@@ -201,10 +201,22 @@ pub async fn control(
     op: String,
     value: Option<f64>,
     rect: Option<[i32; 4]>,
+    expected: Option<String>,
 ) -> R<Value> {
     with(&state, |p| {
         let v = value.unwrap_or_default();
         match op.as_str() {
+            "repeat" | "restart" => {
+                if p.path.is_empty() || expected.as_deref() != Some(p.path.as_str()) {
+                    return Err("播放资源已切换".into());
+                }
+                if op == "repeat" {
+                    p.command(&["set", "loop-file", if v > 0. { "inf" } else { "no" }])?;
+                } else {
+                    p.command(&["seek", &v.max(0.).to_string(), "absolute+exact"])?;
+                    p.command(&["set", "pause", "no"])?;
+                }
+            }
             "rect" => p.place(rect.ok_or("窗口坐标缺失")?),
             "pause" => p.command(&["set", "pause", if v > 0. { "yes" } else { "no" }])?,
             "seek" => p.command(&["seek", &v.max(0.).to_string(), "absolute+exact"])?,

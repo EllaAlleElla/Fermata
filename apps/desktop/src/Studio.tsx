@@ -55,6 +55,7 @@ export function Studio({
   const [draft, change] = useState(settings.looks ?? {}),
     [scope, select] = useState("global");
   const [link, connect] = useState(!!settings.browserLink);
+  const [closeToTray, setCloseToTray] = useState(!!settings.closeToTray);
   const [tab, view] = useState(0),
     [chosen, allow] = useState(""),
     [error, report] = useState("");
@@ -373,6 +374,17 @@ export function Studio({
             {tab === 2 && (
               <>
                 <label className="flow">
+                  <input
+                    type="checkbox"
+                    checked={closeToTray}
+                    onChange={(e) => setCloseToTray(e.target.checked)}
+                  />
+                  关闭主窗口时最小化到系统托盘（全局）
+                </label>
+                <small>
+                  音乐和桌面歌词继续运行。单击任务栏右侧的 Fermata 图标恢复窗口，右键可退出。
+                </small>
+                <label className="flow">
                   播放页布局
                   <select
                     aria-label="播放页布局"
@@ -486,7 +498,7 @@ export function Studio({
         <small className="spacer">关闭窗口放弃本次更改</small>
         <button
           className="primary"
-          onClick={() => save({ looks: draft, browserLink: link })}
+          onClick={() => save({ looks: draft, browserLink: link, closeToTray })}
         >
           <Check />
           保存外观

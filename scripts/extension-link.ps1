@@ -4,8 +4,8 @@ param(
  [switch]$Remove
 )
 $ErrorActionPreference='Stop'
-$dist=Join-Path (Split-Path $PSScriptRoot) 'dist\windows-0.4.0'
-$release=Join-Path (Split-Path $PSScriptRoot) 'dist\release-0.4.0'
+$dist=Join-Path (Split-Path $PSScriptRoot) 'dist\windows-0.4.1'
+$release=Join-Path (Split-Path $PSScriptRoot) 'dist\release-0.4.1'
 if(!(Test-Path -LiteralPath (Join-Path $dist 'fermata-bridge.exe')) -and
    (Test-Path -LiteralPath (Join-Path $release 'fermata-bridge.exe'))){$dist=$release}
 $exe=Join-Path $dist 'fermata-bridge.exe'
@@ -17,7 +17,7 @@ if(Test-Path -LiteralPath $key){
  if($existing -ne $spec){
    # Only migrate a previous build in this checkout, bound to this same extension.
    $distRoot=Split-Path $dist
-   $known=@('windows','windows-0.1.1','windows-0.2.0','windows-0.2.1','windows-0.3.0','windows-0.4.0','release-0.4.0') |
+   $known=@('windows','windows-0.1.1','windows-0.2.0','windows-0.2.1','windows-0.3.0','windows-0.4.0','release-0.4.0','windows-0.4.1','release-0.4.1') |
      ForEach-Object {Join-Path (Join-Path $distRoot $_) "bridge-$Browser.json"}
    if($existing -notin $known){throw 'A different Fermata host is already registered.'}
    $previous=Get-Content -LiteralPath $existing -Encoding UTF8 -Raw | ConvertFrom-Json

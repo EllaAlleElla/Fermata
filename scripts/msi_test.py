@@ -38,7 +38,7 @@ if __name__=="__main__":
   target=base/"image"
   print("Extracting MSI",flush=True)
   # MSI needs a quoted property value when the target contains spaces.
-  cmd=subprocess.list2cmdline(["msiexec.exe","/a",str(package),"/qn","/L*v",str(desktop.work/"admin-040.log")])
+  cmd=subprocess.list2cmdline(["msiexec.exe","/a",str(package),"/qn","/L*v",str(base/"admin.log")])
   subprocess.run(cmd+" TARGETDIR="+subprocess.list2cmdline([str(target)]),check=True,timeout=200)
   exe,=target.rglob('fermata.exe')
   for name in ['fermata.exe','fermata-bridge.exe','WebView2Loader.dll','libmpv-2.dll']:

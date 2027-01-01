@@ -1,6 +1,74 @@
 use crate::library;
 use std::path::PathBuf;
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
+use tauri::{
+    menu::{Menu, MenuItem},
+    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder,
+};
+
+const TRAY_ID: &str = "fermata";
+
+fn restore(app: &AppHandle) -> tauri::Result<()> {
+    if let Some(main) = app.get_window("main") {
+        main.show()?;
+        main.unminimize()?;
+        main.set_focus()?;
+        if let Some(tray) = app.tray_by_id(TRAY_ID) {
+            tray.set_visible(false)?;
+        }
+    }
+    Ok(())
+}
+
+fn to_tray(app: &AppHandle) -> Result<(), String> {
+    let main = app.get_window("main").ok_or("主窗口已关闭")?;
+    let fail = |e: tauri::Error| format!("系统托盘不可用，已保留主窗口。{e}");
+    if let Some(tray) = app.tray_by_id(TRAY_ID) {
+        tray.set_visible(true).map_err(fail)?;
+    } else {
+        let icon = app
+            .default_window_icon()
+            .ok_or("缺少托盘图标，已保留主窗口")?;
+        let open =
+            MenuItem::with_id(app, "restore", "打开 Fermata", true, None::<&str>).map_err(fail)?;
+        let quit =
+            MenuItem::with_id(app, "quit", "退出 Fermata", true, None::<&str>).map_err(fail)?;
+        let menu = Menu::with_items(app, &[&open, &quit]).map_err(fail)?;
+        TrayIconBuilder::with_id(TRAY_ID)
+            .icon(icon.clone())
+            .tooltip("Fermata")
+            .menu(&menu)
+            .show_menu_on_left_click(false)
+            .on_tray_icon_event(|tray, event| {
+                if matches!(
+                    event,
+                    TrayIconEvent::Click {
+                        button: MouseButton::Left,
+                        button_state: MouseButtonState::Up,
+                        ..
+                    }
+                ) {
+                    let _ = restore(tray.app_handle());
+                }
+            })
+            .on_menu_event(|app, event| match event.id.as_ref() {
+                "restore" => {
+                    let _ = restore(app);
+                }
+                "quit" => {
+                    // Use the same save-and-destroy path as a normal close.
+                    if app.emit_to("main", "tray-quit", ()).is_err() {
+                        let _ = restore(app);
+                    }
+                }
+                _ => {}
+            })
+            .build(app)
+            .map_err(fail)?;
+    }
+    // Never hide the only entry point before the icon is available.
+    main.hide().map_err(|e| e.to_string())
+}
 
 #[cfg(windows)]
 fn pin(main: &tauri::WebviewWindow, enabled: bool) -> Result<(), String> {
@@ -57,10 +125,8 @@ pub async fn window_action(
         let main = app.get_webview_window("main").ok_or("主窗口已关闭")?;
         match action.as_str() {
             "pin" => return pin(&main, enabled.unwrap_or(false)),
-            "show" => main
-                .unminimize()
-                .and_then(|_| main.show())
-                .and_then(|_| main.set_focus()),
+            "show" => restore(&app),
+            "tray" => return to_tray(&app),
             "wheel" => {
                 static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
                 let Ok(_guard) = LOCK.try_lock() else {

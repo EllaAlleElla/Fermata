@@ -307,6 +307,7 @@ pub async fn play_file(
         return Err("本地文件已移动或无法读取".into());
     }
     player::with(&state, |player| {
+        player.command(&["set", "loop-file", "no"])?;
         player.command(&["set", "vid", if video { "auto" } else { "no" }])?;
         player.command(&[
             "loadfile",

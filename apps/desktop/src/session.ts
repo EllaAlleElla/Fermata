@@ -58,6 +58,13 @@ export function shuffled(ids: string[], random = Math.random) {
   }
   return out;
 }
+export function repeatsCurrent(mode: Settings["mode"], q?: Queue) {
+  return (
+    !!q?.selected &&
+    mode === "one" &&
+    !q.next?.some((id) => id !== q.selected && q.ids.includes(id))
+  );
+}
 export function advance(
   q: Queue,
   mode: Settings["mode"],
@@ -68,6 +75,7 @@ export function advance(
   const ids = q.ids,
     at = ids.indexOf(q.selected);
   if (!ids.length || (auto && mode === "stop")) return;
+  if (auto && repeatsCurrent(mode, q)) return q;
   const forward = delta > 0;
   const pending = q.next?.filter((id) => ids.includes(id) && id !== q.selected);
   if (forward && pending?.length) {
@@ -86,7 +94,6 @@ export function advance(
       history: [...(q.history ?? []), q.selected].slice(-ids.length),
     };
   }
-  if (auto && mode === "one") return q;
   if (mode === "random" && ids.length > 1) {
     const history = (q.history ?? []).filter((i) => ids.includes(i));
     const pool =

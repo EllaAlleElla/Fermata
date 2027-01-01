@@ -961,7 +961,7 @@ dependencies = [
 
 [[package]]
 name = "fermata"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "base64 0.22.1",
  "libloading 0.8.9",

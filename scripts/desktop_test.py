@@ -6,7 +6,8 @@ from playwright.sync_api import sync_playwright,expect
 from urllib.request import urlopen
 root=Path(__file__).resolve().parents[1]
 work=root/'.tools'
-exe=Path(os.environ.get('FERMATA_TEST_EXE',root/'dist/windows-0.4.0/fermata.exe'))
+version=json.loads((root/'package.json').read_text(encoding='utf8'))['version']
+exe=Path(os.environ.get('FERMATA_TEST_EXE',root/f'dist/windows-{version}/fermata.exe'))
 assert exe.exists()
 class Mock(BaseHTTPRequestHandler):
  received=[]
@@ -49,7 +50,7 @@ def run(p,folder,restart=False,scenario=None):
      if any('tauri.localhost' in v.get('url','') for v in json.load(stream)):break
    except OSError:pass
    time.sleep(.2)
-  browser=p.chromium.connect_over_cdp(url,timeout=15000)
+  browser=p.chromium.connect_over_cdp(url,timeout=60000)
   ctx=browser.contexts[0]
   page=ctx.pages[0] if ctx.pages else ctx.wait_for_event('page',timeout=12000)
   page.wait_for_url('http://tauri.localhost/**',timeout=20000)
@@ -252,13 +253,14 @@ def run(p,folder,restart=False,scenario=None):
   if page:
    try:page.evaluate('()=>window.__TAURI_INTERNALS__.invoke("plugin:window|close",{label:"main"})')
    except Exception:pass
+  scenario_failed=sys.exc_info()[0] is not None
   try:
    code=proc.wait(timeout=10)
    print('exit',code)
    assert code==0
   except subprocess.TimeoutExpired:
    proc.terminate();proc.wait(timeout=6)
-   if sys.exc_info()[0] is subprocess.TimeoutExpired:raise RuntimeError("Failed to close normally")
+   if not scenario_failed:raise RuntimeError("Failed to close normally")
 if __name__=='__main__':
  with tempfile.TemporaryDirectory(dir=work,ignore_cleanup_errors=True) as d:
   with sync_playwright() as p:

@@ -35,7 +35,7 @@ def verify(page,ctx,button,invoke,saved):
  db=invoke("load_library")
  assert db["lists"]==previous["lists"] and db["tracks"]==previous["tracks"]
  assert db["settings"]==previous["settings"] and not db["listening"]
- print("0.3.0 -> 0.4.0 preserved library, lyrics, playlist, settings",flush=True)
+ print(f"0.4.0 -> {desktop.version} preserved library, lyrics, playlist, settings",flush=True)
  page.locator(".songTitle").first.click()
  page.wait_for_timeout(550)
  button("暂停").click()
@@ -72,7 +72,7 @@ if __name__=="__main__":
  with tempfile.TemporaryDirectory(dir=work,ignore_cleanup_errors=True) as folder:
   with sync_playwright() as p:
    new=desktop.exe
-   desktop.exe=root/'dist/windows-0.3.0/fermata.exe'
+   desktop.exe=root/'dist/windows-0.4.0/fermata.exe'
    try:run(p,folder,scenario=create)
    finally:desktop.exe=new
    run(p,folder,scenario=verify)

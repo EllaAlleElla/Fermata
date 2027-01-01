@@ -13,7 +13,8 @@ $dest=Join-Path $env:CARGO_TARGET_DIR $profile
 Copy-Item -LiteralPath $env:FERMATA_MPV -Destination $dest -Force
 $loader=Get-ChildItem "$dest\build\webview2-com-sys*" -Directory | Get-ChildItem -Recurse -Filter WebView2Loader.dll | Where-Object {$_.Directory.Name -eq 'x64'} | Select-Object -First 1
 if ($loader) {Copy-Item -LiteralPath $loader.FullName -Destination $dest -Force}
-$appDir=Join-Path $root $(if($Release){'dist\release-0.4.0'}else{'dist\windows-0.4.0'})
+$version=(Get-Content -LiteralPath "$root\package.json" -Raw | ConvertFrom-Json).version
+$appDir=Join-Path $root $(if($Release){"dist\release-$version"}else{"dist\windows-$version"})
 New-Item -ItemType Directory -Path $appDir -Force |Out-Null
 foreach($f in @('fermata.exe','fermata-bridge.exe','libmpv-2.dll','WebView2Loader.dll')){
  Copy-Item -LiteralPath (Join-Path $dest $f) -Destination (Join-Path $appDir $f) -Force

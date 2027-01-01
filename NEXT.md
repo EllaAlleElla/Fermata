@@ -1,10 +1,10 @@
 # Fermata 当前进度
 
-2026-12-27 · Windows 0.4.0，P4 已进入本机试用，尚未人工验收。设计见 [总案](docs/DESIGN.md)，阶段边界见 [实施顺序](docs/blueprints/README.md)，操作见 [README](README.md)，测试见 [验证记录](docs/TESTING.md)。
+2027-01-01 · Windows 0.4.1，P4 试用版维护更新，尚未人工验收。设计见 [总案](docs/DESIGN.md)，阶段边界见 [实施顺序](docs/blueprints/README.md)，操作见 [README](README.md)，测试见 [验证记录](docs/TESTING.md)。
 
 ## 本机状态
 
-- 试用入口为 `dist/release-0.4.0/fermata.exe`。另有调试用目录 `dist/windows-0.4.0`、固定入口 `dist/windows` 和上一版 `dist/windows-0.3.0`。本地 MSI 位于 `dist/Fermata-0.4.0-win64.msi`。各版本共用日常数据，请勿同时启动。扩展需用户主动启用。交付仓库为 [EllaAlleElla/Fermata](https://github.com/EllaAlleElla/Fermata)，不包含本机二进制程序。
+- 试用入口为 `dist/release-0.4.1/fermata.exe`。调试目录为 `dist/windows-0.4.1`，上一版测试目录为 `dist/windows-0.4.0`。本地 MSI 位于 `dist/Fermata-0.4.1-win64.msi`。各版本共用日常数据，请勿同时启动。扩展需用户主动启用。交付仓库为 [EllaAlleElla/Fermata](https://github.com/EllaAlleElla/Fermata)，不包含本机二进制程序。
 - Rust 1.100.1 GNU、WinLibs 16.2、libmpv、Node 和 FFmpeg 已就位。MinGW 在中文路径下找不到链接工具，编译器及缓存改放在 `%LOCALAPPDATA%\FermataTools`。使用 `scripts/build.ps1` 重新生成试用目录。不要把 `.tools` 和运行数据上传。
 - P0 完成。实测 libmpv 在 Tauri 子窗口显示测试视频，定位到 3 秒，透明置顶歌词透出下层图像。Edge 临时扩展通过 Native Messaging 收发，已清除登记。
 - P1 实现本地导入、标准 B 站链接及清单、可访问收藏夹读取、内嵌原站播放和手动原站跳转、歌单与队列、独立字段继承、AI 预设和批量整理、歌词导入与逐句对轴、桌面歌词、明暗主题、SQLite 增量保存。参考桌面端 `apps/desktop/src` 和 Rust 后端 `apps/desktop/src-tauri/src`。
@@ -37,6 +37,13 @@
 - 「AI 整理 → 来源流程」提供标题格式、输出字段、B 站二次补查项目，支持模型生成后预览确认。按来源和直链域名分组，补查仍按次授权。
 - 「外观与联动 → 背景 → Wallpaper Engine」可读取已验证的运行程序对应的本地项目，或直接选择 project.json。系统桌面切换独立确认。测试未切换用户桌面。
 - Windows x64 构建和本机安装包见 [使用说明](README.md)。环境、测试与未验证范围见 [验证记录](docs/TESTING.md)。
+
+## 0.4.1 维护更新
+
+- B 站在线纯音频和本地媒体优先在当前资源上循环，无剪辑时交给 libmpv。插播、手动切歌、播完暂停与剪辑边界仍由队列和时间轴控制。未改 B 站视频网页播放器。
+- 「外观与联动 → 布局」增加全局关闭到系统托盘选项，默认关。托盘恢复和退出复用主窗口的显示与保存流程。隔离测试见 `scripts/repeat_test.py`。
+- Windows 上仅为 Fermata 进程追加 WebView2 后台调度参数。0.4.0 曲库升级、最小化时三段跳过和累计时长已通过。长时间后台运行的能耗仍需实测。
+- 测试音轨可复现旧版在第二次取址失败后停播。日常播放当时没有请求记录，无法判定原始故障是否同因。尚待用户用常听的在线纯音频长时间试用。
 
 ## 下一次验证
 
